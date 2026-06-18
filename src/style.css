@@ -1,0 +1,649 @@
+/* style.css (Fish of Fortune version) */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap");
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  color: #fff;
+  /* Layered underwater gradient — deepens from bright turquoise at surface to midnight at seabed */
+  background:
+    /* Surface shimmer — bright caustic glow at the very top */
+    radial-gradient(ellipse 95% 28% at 50% 0%,   rgba(170,248,255,0.55) 0%, transparent 60%),
+    /* Mid-water left caustic */
+    radial-gradient(ellipse 45% 32% at 20% 55%,  rgba(0,195,215,0.18)  0%, transparent 70%),
+    /* Mid-water right caustic */
+    radial-gradient(ellipse 45% 32% at 80% 38%,  rgba(0,210,190,0.15)  0%, transparent 70%),
+    /* Deep seabed warm glow */
+    radial-gradient(ellipse 70% 25% at 50% 100%, rgba(10,120,100,0.35)  0%, transparent 60%),
+    /* Primary depth gradient */
+    linear-gradient(180deg,
+      #3ae6e2 0%,
+      #17c2cc 13%,
+      #0e96ae 30%,
+      #0a7488 50%,
+      #075870 68%,
+      #053f55 84%,
+      #032838 100%
+    );
+}
+
+#game { display: block; width: 100vw; height: 100vh; position: fixed; inset: 0; }
+
+/* ---- HUD ---- */
+#hud { position: fixed; top: 0; left: 0; right: 0; padding: 6px 16px; text-align: center; }
+.title {
+  font-weight: 800; font-size: 26px; letter-spacing: 0.5px;
+  color: #fff; text-shadow: 0 2px 0 #0b6b78, 0 0 18px rgba(255, 211, 78, 0.5);
+  margin-bottom: 4px;
+}
+.panels { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.panel {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #0e6b78; border-radius: 18px; padding: 8px 16px;
+  box-shadow: 0 6px 16px rgba(0, 80, 100, 0.25), inset 0 2px 0 rgba(255,255,255,0.6);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  /* goal-pulse animation resets transform from here */
+  transform-origin: center;
+}
+.panel .cap { font-weight: 600; font-size: 13px; opacity: 0.7; }
+.panel .num { font-weight: 800; font-size: 20px; }
+.panel.moves { background: linear-gradient(180deg, #ffe79a 0%, #ffd34e 100%); color: #7a4d00; }
+
+/* Fish goal — primary objective pill: wider, more spacious, stronger glow */
+.panel.goal {
+  gap: 12px;
+  padding: 10px 30px 10px 22px;
+  border-radius: 22px;
+  box-shadow: 0 6px 22px rgba(0, 110, 140, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.82);
+}
+.panel.goal .num {
+  font-size: 26px;
+  letter-spacing: 0.4px;
+}
+
+.panel.charge {
+  background: rgba(48, 220, 190, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #003e2c;
+}
+.panel .icon { font-size: 18px; }
+
+/* ---- HUD goal-panel pulse (fish / gem arrivals) ---- */
+.goal-pulse {
+  animation: goalPulse 0.35s ease;
+}
+@keyframes goalPulse {
+  0%   { transform: scale(1);    filter: brightness(1); }
+  45%  { transform: scale(1.12); filter: brightness(1.35); }
+  100% { transform: scale(1);    filter: brightness(1); }
+}
+
+/* ---- Bottom-right controls row (volume + restart) ---- */
+#bottom-controls {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+#restart {
+  width: 70px; height: 70px; border: 0; border-radius: 50%; cursor: pointer;
+  font-size: 32px; font-weight: 800; color: #fff;
+  background: linear-gradient(180deg, #ff9b54 0%, #ff7a3d 100%);
+  box-shadow: 0 5px 0 #c9521f, 0 2px 12px rgba(201, 82, 31, 0.45),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  transform-origin: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  flex-shrink: 0;
+}
+#restart:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 0 #c9521f, 0 4px 20px rgba(201, 82, 31, 0.65),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+#restart:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 0 #c9521f, 0 1px 8px rgba(201, 82, 31, 0.35),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ---- Volume control (sits left of restart inside #bottom-controls) ---- */
+.volume-control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+/* Slider panel — hidden by default, opens upward on .open */
+#volume-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  background: linear-gradient(180deg, #1a3a4a 0%, #0e2533 100%);
+  border: 2px solid #4adde8;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.5), 0 0 10px rgba(74,221,232,0.18);
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.volume-control.open #volume-panel {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Each slider row: label + slider side-by-side */
+.volume-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: default;
+}
+.volume-label {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #aaeeff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Shared style for volume-toggle and hint-toggle (small orange circular buttons) */
+#volume-toggle,
+#hint-toggle {
+  width: 56px; height: 56px;
+  border: 0; border-radius: 50%; cursor: pointer;
+  font-size: 24px; color: #fff;
+  background: linear-gradient(180deg, #ff9b54 0%, #ff7a3d 100%);
+  box-shadow: 0 5px 0 #c9521f, 0 2px 12px rgba(201, 82, 31, 0.45),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  transform-origin: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+              filter 0.2s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+}
+#volume-toggle:hover,
+#hint-toggle:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 0 #c9521f, 0 4px 20px rgba(201, 82, 31, 0.65),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+#volume-toggle:active,
+#hint-toggle:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 0 #c9521f, 0 1px 8px rgba(201, 82, 31, 0.35),
+              inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Hints-off state — desaturated and dimmed to signal disabled */
+#hint-toggle.hints-off {
+  filter: grayscale(0.7) brightness(0.8);
+  opacity: 0.72;
+}
+
+/* Shared slider style — used by both music-volume and sfx-volume */
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(74,221,232,0.25);
+  outline: none;
+  cursor: pointer;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #4adde8;
+  box-shadow: 0 0 6px rgba(74,221,232,0.8);
+  cursor: pointer;
+}
+.volume-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: #4adde8;
+  box-shadow: 0 0 6px rgba(74,221,232,0.8);
+  cursor: pointer;
+}
+
+/* ---- Project watermark ---- */
+#project-watermark {
+  position: fixed;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%) rotate(-8deg);
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(28px, 4.5vw, 72px);
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  color: rgba(255, 255, 255, 0.048);
+  text-shadow: 0 0 14px rgba(120, 255, 255, 0.04);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* ---- Fish goal PNG icon ---- */
+.goal-icon {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.fish-goal-icon {
+  width: 36px;   /* ← tune icon width  (28–40 px recommended) */
+  height: 36px;  /* ← tune icon height */
+  margin-right: 2px;
+}
+
+/* ---- Win / lose overlay ---- */
+#overlay {
+  position: fixed; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(7, 60, 75, 0.55); backdrop-filter: blur(3px);
+}
+#overlay.show { display: flex; }
+.card {
+  text-align: center; padding: 40px 48px; border-radius: 28px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6fbff 100%);
+  color: #0e6b78; border: 4px solid #ffd34e;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), inset 0 3px 0 #fff;
+  transform: scale(0.6); opacity: 0;
+  animation: pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+#overlay.win .card h1 {
+  background: linear-gradient(180deg, #ffd34e, #ff9b54);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.card h1 { font-size: 44px; font-weight: 800; margin-bottom: 8px; }
+.card p { font-weight: 600; opacity: 0.8; margin-bottom: 18px; }
+.card button {
+  border: 0; cursor: pointer; padding: 12px 28px; border-radius: 18px;
+  font-family: inherit; font-weight: 800; font-size: 18px; color: #fff;
+  background: linear-gradient(180deg, #2fd0c8 0%, #1fb6b6 100%);
+  box-shadow: 0 5px 0 #0e7c8a, inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+.card button:active { transform: translateY(2px); box-shadow: 0 3px 0 #0e7c8a; }
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ---- Octo Shop (card panel, top-left) ---- */
+#shop {
+  position: fixed;
+  left: 18px;   /* ← panel left edge */
+  top: 20px;    /* ← panel top */
+  width: 178px; /* ← panel width */
+  z-index: 10;
+}
+
+/* Cream speech-bubble card — same visual language as the shark Moves bubble  */
+.shop-panel {
+  background: linear-gradient(180deg, #ffffff 0%, #fff8de 100%);
+  border: 3px solid #ffd34e;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(140,90,0,0.28), inset 0 2px 0 #fff;
+  overflow: hidden; /* clips dropdown bottom corners */
+}
+
+/* Title + wallet stacked */
+.shop-top {
+  padding: 10px 14px 8px;
+}
+.shop-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: #0e6b78;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* Gold wallet pill — identical to shark bubble accent colour */
+.wallet-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(180deg, #ffe79a 0%, #ffd34e 100%);
+  border-radius: 10px;
+  padding: 3px 9px 3px 7px;
+  box-shadow: 0 2px 0 rgba(140,90,0,0.28), inset 0 1px 0 rgba(255,255,255,0.5);
+  font-weight: 800;
+  font-size: 14px;
+  color: #7a4d00;
+  width: fit-content;
+  line-height: 1.4;
+}
+.wallet-icon { font-size: 13px; line-height: 1; }
+.wallet-max  { font-size: 11px; opacity: 0.72; }
+
+/* Dropdown toggle */
+.shop-dropdown-toggle {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-top: 2px solid rgba(255,211,78,0.40);
+  border-radius: 0;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  color: #0e6b78;
+  background: rgba(14,107,120,0.06);
+  text-align: left;
+  letter-spacing: 0.2px;
+  transition: background 0.14s, color 0.14s;
+  user-select: none;
+}
+.shop-dropdown-toggle:hover  { background: rgba(14,107,120,0.12); }
+.shop-dropdown-toggle.open   { background: rgba(255,211,78,0.20); color: #0a4f5e; }
+
+/* Slide-down dropdown */
+.shop-dropdown-menu {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.22s ease-out;
+}
+.shop-dropdown-menu.open {
+  max-height: 190px;
+  transition: max-height 0.26s ease-in;
+}
+
+/* Buy option rows */
+.shop-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid rgba(255,211,78,0.30);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  background: rgba(255,252,230,0.85);
+  transition: background 0.12s;
+}
+.shop-option:first-child { border-top: 0; }
+.shop-option:last-child  { border-radius: 0 0 15px 15px; }
+.shop-option:hover:not(:disabled)  { background: rgba(255,211,78,0.22); }
+.shop-option:active:not(:disabled) { background: rgba(255,211,78,0.40); }
+.shop-option:disabled { opacity: 0.38; cursor: not-allowed; }
+
+.shop-option-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #0e6b78;
+  text-align: left;
+}
+.shop-option-cost {
+  font-weight: 700;
+  font-size: 11px;
+  color: #9a6400;
+  white-space: nowrap;
+}
+
+/* Wallet pulse animation */
+@keyframes walletPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.wallet-pulse { animation: walletPulse 0.30s ease-out; }
+
+/* ---- Gem / diamond requirement pill — secondary objective, beside Octo Shop ---- */
+/*
+  Sits to the RIGHT of the Octo Shop card.
+  ← left: shop-left (18) + shop-width (178) + gap (12) = 208px
+  ← top: vertically centred with the shop content area (shop-top: 20px + padding: 10px)
+  ← Tune left/top here; no JS changes needed.
+*/
+#gem-hud {
+  position: fixed;
+  left: 208px;  /* ← right of Octo Shop (18 + 178 + 12)   ← tune */
+  top: 30px;    /* ← aligns with shop content row          ← tune */
+  z-index: 10;
+}
+
+/* Narrow screens */
+@media (max-width: 680px) {
+  #shop    { left: 8px; top: 90px; width: 155px; }
+  #gem-hud { left: 8px; top: 195px; }
+}
+
+/* ---- Flying coin animation ---- */
+/*
+  Gold coin divs spawned by spawnFlyingCoinFromWorld() in main.js.
+  ── Tuning ──
+  width / height  → coin size on screen
+  font-size       → emoji size inside the coin
+  box-shadow      → glow intensity
+*/
+.flying-coin {
+  position: fixed;
+  width:  26px;          /* ← coin diameter (px) ← tune */
+  height: 26px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  /* Gold disc gradient */
+  background: radial-gradient(circle at 32% 28%, #fffbc8 0%, #ffd34e 45%, #c98a00 100%);
+  border: 2px solid #ffe588;
+  box-shadow: 0 3px 12px rgba(255, 210, 50, 0.80), 0 0 6px rgba(255,240,100,0.55);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;       /* ← emoji / text size inside coin ← tune */
+  font-weight: 900;
+  color: #8a5a00;
+  /* transform and opacity are set by JS each frame */
+  will-change: transform, left, top, opacity;
+}
+
+/* ---- Flying fish animation ---- */
+/*
+  Spawned by spawnFlyingFishFromWorld() in main.js.
+  ── Tuning ──
+  width / height → fish icon size on screen
+  filter         → glow colour
+*/
+.flying-fish {
+  position: fixed;
+  width: 30px;           /* ← fish icon width  (px) ← tune */
+  height: 22px;          /* ← fish icon height (px) ← tune */
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform, left, top, opacity;
+}
+.flying-fish img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0,180,255,0.80));
+}
+/* emoji fallback (shown when PNG fails to load) */
+.flying-fish.emoji-fish {
+  font-size: 20px; line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0,180,255,0.80));
+  width: auto; height: auto;
+}
+
+/* ---- Flying gem animation ---- */
+/*
+  Spawned by spawnFlyingGemFromWorld() in main.js.
+  ── Tuning ──
+  font-size → gem emoji size
+  filter    → glow colour
+*/
+.flying-gem {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 22px;       /* ← gem emoji size (px) ← tune */
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(40,255,200,0.90));
+  will-change: transform, left, top, opacity;
+}
+
+/* ---- Shark moves bubble (3-D-tracked, attached to shark head) ---- */
+#shark-bubble {
+  position: fixed;
+  /* left + top are set every frame by updateBubblePosition() in main.js */
+  transform: translateX(-50%); /* centre bubble on the projected shark-head X */
+  background: linear-gradient(180deg, #ffffff 0%, #fff8de 100%);
+  border: 3px solid #ffd34e;
+  border-radius: 18px;
+  padding: 10px 16px;
+  min-width: 72px;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(140, 90, 0, 0.28), inset 0 2px 0 #fff;
+  color: #7a4d00;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  z-index: 10;
+  pointer-events: none; /* never intercepts board clicks */
+}
+/* Outer gold tail (pointing DOWN toward shark below) */
+#shark-bubble::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-top-color: #ffd34e;
+}
+/* Inner cream fill on tail */
+#shark-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 3px);
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: #fff8de;
+}
+/* Shark fail animation: smoothly hides the moves bubble while attack plays.
+   Added/removed by playSharkFailAttack() / buildBoard() in main.js. */
+.moves-fade-out {
+  opacity: 0 !important;
+  transform: translateX(-50%) scale(0.88) !important;
+  transition: opacity 0.35s ease, transform 0.35s ease !important;
+  pointer-events: none !important;
+}
+.bubble-cap {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  opacity: 0.72;
+  margin-bottom: 1px;
+  letter-spacing: 0.3px;
+}
+.bubble-num {
+  display: block;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  color: #3a2000;
+  transition: color 0.35s;
+}
+.bubble-num.warning { color: #c07800; }
+.bubble-num.danger  { color: #cc1a1a; }
+
+/* ---- Emerald King air bubble (underwater bubble surrounding the King) ---- */
+/*
+  ── Easy tuning ────────────────────────────────────────────────────────────────
+  width / height              → bubble size; increase until it fully wraps King
+  KING_BUBBLE_OFFSET_X/Y      → pixel nudge in main.js (JS constants)
+  KING_BUBBLE_WIDTH/HEIGHT    → JS constants override these sizes at runtime
+  ──────────────────────────────────────────────────────────────────────────────
+  The King is rendered by WebGL on the canvas beneath this overlay.
+  The bubble is a transparent oval on top — King shows through the centre.
+  transform: translate(-50%, -50%) ensures left/top = King projected centre.
+  ──────────────────────────────────────────────────────────────────────────────
+*/
+#king-bubble {
+  position: fixed;
+  /* left + top are set every frame by updateKingBubblePosition() in main.js */
+  width:  230px;   /* ← default; overridden by KING_BUBBLE_WIDTH  constant */
+  height: 300px;   /* ← default; overridden by KING_BUBBLE_HEIGHT constant */
+  border-radius: 50%;
+  pointer-events: none;         /* never intercepts board or HUD clicks */
+  z-index: 5;                   /* above canvas; below shop(10)/shark-bubble(10) */
+  /* Glassy water bubble — nearly transparent centre, subtle rim and highlight */
+  background:
+    radial-gradient(circle at 30% 22%,
+      rgba(255, 255, 255, 0.50),
+      rgba(170, 235, 255, 0.18) 30%,
+      rgba(90,  190, 255, 0.07) 62%,
+      rgba(255, 255, 255, 0.13) 100%);
+  border: 2px solid rgba(210, 248, 255, 0.70);
+  box-shadow:
+    0 0 24px rgba(150, 235, 255, 0.40),
+    inset 0 0 28px rgba(255, 255, 255, 0.22);
+  /* Centre the bubble on the projected king world position */
+  transform: translate(-50%, -50%);
+}
+/* Classic bubble highlight — soft white oval at top-left */
+#king-bubble::before {
+  content: '';
+  position: absolute;
+  left:   20%;
+  top:    11%;
+  width:  36%;
+  height: 17%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.40);
+  filter: blur(1px);
+  transform: rotate(-25deg);
+}
+/* Small secondary glint at bottom-right */
+#king-bubble::after {
+  content: '';
+  position: absolute;
+  right: 16%;
+  top:   64%;
+  width: 10%;
+  height:  6%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+  filter: blur(0.5px);
+}
+
+/* ── King bubble pop — triggered by playSharkFailAttack via .king-bubble-pop ── */
+@keyframes kingBubblePop {
+  0%   { opacity: 1;    transform: translate(-50%, -50%) scale(1);    filter: brightness(1);   }
+  45%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.18); filter: brightness(1.6); }
+  100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.45); filter: brightness(1.2); }
+}
+.king-bubble-pop {
+  animation: kingBubblePop 0.35s ease-out forwards;
+  pointer-events: none;
+}

@@ -1,0 +1,112 @@
+FISH OF FORTUNE – HOW TO PLAY
+
+GOAL
+
+Save the Ocean King from the shark by collecting enough fish before you run out of moves.
+
+At the start of every game, the fish goal is chosen randomly:
+
+• 18 fish
+• 21 fish
+• 24 fish
+
+Reach the shown fish goal before the Moves counter reaches 0.
+
+
+CONTROLS
+
+Mouse / Touch
+Swap two neighboring tiles on the match-3 board.
+
+H
+Show a possible move with help from the Octopod Hint Machine.
+
+Hint Button
+Turn hints on or off.
+
+Volume Button
+Open separate controls for background music and sound effects.
+
+Retry Button
+Start a new game with a newly selected fish goal.
+
+
+TILES AND RESOURCES
+
+FISH
+
+Match fish tiles to collect them.
+
+Every collected fish is added to the fish counter at the top of the board.
+
+Reach the current target, such as 18/18, 21/21, or 24/24, to defeat the shark and win.
+
+
+COINS
+
+Match coin tiles to collect coins.
+
+Collected coins are sent to the Octo Shop.
+
+The shop wallet can hold up to 15 coins.
+
+Coins are used to buy power-ups.
+
+
+DIAMONDS
+
+Match diamond tiles to fill the diamond meter.
+
+A match of 3 diamonds adds 1 charge.
+
+A match of 4 or more diamonds adds 2 charges.
+
+The meter can hold up to 3 charges.
+
+
+OCTO SHOP
+
+Use collected coins to buy power-ups:
+
+Extra Move – 5 coins
+Adds 1 move.
+
+Bomb – 10 coins
+Gives you a bomb that destroys a 3x3 area.
+
+Lucky Wave – 15 coins
+Sends a wave across the board and clears many tiles.
+
+
+HINT MACHINE
+
+The Octopod helps when you cannot find a match.
+
+Press H to show a possible move.
+
+If hints are enabled and you do not make a match for 20 seconds, the Octopod will automatically show a hint.
+
+Hints only show a possible move. They do not move the tiles for you.
+
+
+WIN AND LOSE
+
+WIN
+Collect the required number of fish. The Ocean King summons a fish swarm and the shark is defeated.
+
+LOSE
+Run out of moves. The shark attacks the board and the King loses.
+
+
+TESTING SHORTCUTS
+
+W
+Sets the fish counter to 1 below the current goal.
+
+Examples:
+• 17/18
+• 20/21
+• 23/24
+
+Q
+Sets the remaining moves to 1 for quick fail testing.

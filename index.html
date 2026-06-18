@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Fish of Fortune — Match 3</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- Subtle project ownership watermark — very low opacity, non-interactive -->
+    <div id="project-watermark">Luka Jeremic</div>
+
+    <!-- Top-centre HUD: title + fish requirement (primary objective) -->
+    <header id="hud">
+<div class="panels">
+        <div class="panel goal">
+          <img src="/Icons/fish_icon.png" class="goal-icon fish-goal-icon" alt="Fish">
+          <span id="fish" class="num">0/18</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Gem / diamond requirement — secondary objective, top-left below Octo Shop -->
+    <div id="gem-hud">
+      <div class="panel charge">
+        <span class="icon">💎</span>
+        <span id="charge" class="num">0/3</span>
+      </div>
+    </div>
+
+    <!-- Octo Shop — card panel, top-left.
+         Octopod_optimized.glb is now a decorative background character on the right side
+         of the board. Tune its position with OCTOPOD_DECOR_* constants in main.js. -->
+    <aside id="shop">
+      <div class="shop-panel">
+        <!-- Title + wallet counter -->
+        <div class="shop-top">
+          <div class="shop-title">Octo Shop</div>
+          <div class="wallet-row">
+            <span class="wallet-icon">🪙</span>
+            <span id="spendable-coins">0</span>
+            <span class="wallet-max">/15</span>
+          </div>
+        </div>
+        <!-- Dropdown toggle -->
+        <button class="shop-dropdown-toggle" id="shop-dropdown-toggle">Buy Power-Up ▾</button>
+        <!-- Dropdown menu — 3 buy options (IDs must stay as-is for main.js) -->
+        <div class="shop-dropdown-menu" id="shop-dropdown-menu">
+          <button id="buy-move" class="shop-option" disabled>
+            <span class="shop-option-title">+1 Move</span>
+            <span class="shop-option-cost">5 🪙</span>
+          </button>
+          <button id="buy-bomb" class="shop-option" disabled>
+            <span class="shop-option-title">3×3 Bomb</span>
+            <span class="shop-option-cost">10 🪙</span>
+          </button>
+          <button id="buy-wave" class="shop-option" disabled>
+            <span class="shop-option-title">Lucky Wave</span>
+            <span class="shop-option-cost">15 🪙</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom-right controls: volume + restart sit side-by-side.
+         #bottom-controls is the fixed anchor; children use relative positioning. -->
+    <div id="bottom-controls">
+      <!-- Hint toggle button -->
+      <button id="hint-toggle" type="button" title="Hints On" aria-label="Toggle hints">💡</button>
+      <!-- Volume control — panel opens upward via .open class -->
+      <div id="volume-control" class="volume-control">
+        <div id="volume-panel">
+          <label class="volume-row">
+            <span class="volume-label">🎵 Music</span>
+            <input id="music-volume" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.45">
+          </label>
+          <label class="volume-row">
+            <span class="volume-label">🔉 SFX</span>
+            <input id="sfx-volume" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.75">
+          </label>
+        </div>
+        <button id="volume-toggle" type="button" title="Volume">🔊</button>
+      </div>
+      <!-- Restart button -->
+      <button id="restart" title="Restart">↻</button>
+    </div>
+
+    <!-- Emerald King air bubble — centred on king each frame by updateKingBubblePosition() -->
+    <!-- Size and z-index are driven by KING_BUBBLE_* constants in main.js -->
+    <div id="king-bubble"></div>
+
+    <!-- Shark moves bubble — positioned by JS constants MOVES_BUBBLE_RIGHT/TOP -->
+    <div id="shark-bubble">
+      <span class="bubble-cap">Moves</span>
+      <span id="moves" class="bubble-num">20</span>
+    </div>
+
+    <div id="overlay">
+      <div class="card">
+        <h1 id="overlay-title">Level Complete!</h1>
+        <p id="overlay-sub"></p>
+        <button onclick="document.getElementById('restart').click()">Play Again</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
